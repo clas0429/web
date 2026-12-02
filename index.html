@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codex 技能索引｜Anthropic 與 Education Agent</title>
+<style>
+  :root {
+    color-scheme: light;
+    --navy: #14294c;
+    --text: #182741;
+    --muted: #485d77;
+    --blue: #214fa2;
+    --line: #cbd7e5;
+    --soft: #eaf2fc;
+    --surface: #fff;
+    --paper: #f3f7fc;
+    --focus: #206bd1;
+    --radius: 12px;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", system-ui, sans-serif;
+    color: var(--text);
+    background: var(--paper);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-size: 16px; line-height: 1.6; }
+  h1, h2, h3, h4, p { margin: 0; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--blue); text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .wrap { width: min(100% - 64px, 1320px); margin-inline: auto; }
+  .masthead { color: #fff; background: var(--navy); border-bottom: 4px solid #6495e0; }
+  .masthead .wrap { padding-block: 31px 30px; display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+  h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 800; line-height: 1.16; }
+  .masthead p { margin-top: 10px; color: #dce9fb; }
+  .masthead a { color: #eaf3ff; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+  .controls { margin-block: 25px 23px; }
+  .suite-buttons, .mobile-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+  .suite-buttons button, .mobile-switch button, .reset, .copy {
+    min-height: 44px;
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 700;
+  }
+  button[aria-pressed="true"] { color: #fff; background: var(--blue); border-color: var(--blue); }
+  button[aria-pressed="false"]:hover, .reset:hover, .copy:hover { background: var(--soft); border-color: #9fb9df; }
+  .filter-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 30%) auto; gap: 12px; align-items: end; margin-top: 16px; }
+  .field { min-width: 0; }
+  .field label { display: block; margin-bottom: 5px; font-weight: 700; }
+  .field input, .field select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 7px 12px;
+    border: 1px solid #a9bbd2;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .field input::placeholder { color: var(--muted); }
+  .reset { min-height: 46px; }
+  .result { margin-top: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .mobile-switch { display: none; }
+  .panes { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; gap: 34px; }
+  .pane { min-width: 0; }
+  .pane-title { font-size: 1.42rem; line-height: 1.25; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--navy); }
+  .examples-intro { color: var(--muted); margin: -3px 0 13px; }
+  .suite-section + .suite-section { margin-top: 29px; }
+  .suite-heading { font-size: 1.2rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .suite-summary { font-size: .93rem; color: var(--muted); margin: 3px 0 12px; }
+  .group { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: clip; }
+  .group + .group { margin-top: 13px; }
+  .group header { display: flex; justify-content: space-between; gap: 12px; align-items: start; padding: 11px 15px; background: var(--soft); }
+  h4 { font-size: 1.04rem; }
+  .id-label { color: var(--muted); margin-top: 1px; font-size: .84rem; overflow-wrap: anywhere; }
+  .group-count { color: var(--blue); font-weight: 700; font-size: .9rem; white-space: nowrap; }
+  .skill-list, .prompt-list { list-style: none; padding: 0; margin: 0; }
+  .skill-row {
+    padding: 8px 15px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr) auto;
+    grid-template-areas: "name description action";
+    gap: 10px 15px;
+    align-items: center;
+  }
+  .skill-row + .skill-row { border-top: 1px solid #e1e8f1; }
+  code { font-family: "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+  .skill-row code { grid-area: name; color: var(--blue); font-weight: 650; font-size: .93rem; line-height: 1.45; }
+  .skill-row p { grid-area: description; overflow-wrap: anywhere; }
+  .skill-row .copy { grid-area: action; justify-self: end; }
+  .copy-command { white-space: nowrap; padding-inline: 10px; font-size: .9rem; }
+  .prompt-suite { margin-bottom: 19px; }
+  .prompt-suite .suite-heading { margin-bottom: 10px; }
+  .prompt-card { border: 1px solid var(--line); border-left: 3px solid #5680c3; border-radius: var(--radius); padding: 12px 14px; background: var(--surface); }
+  .prompt-card + .prompt-card { margin-top: 9px; }
+  .prompt-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .prompt-top h4 { min-width: 0; font-size: .94rem; color: var(--blue); }
+  .prompt-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .copy { flex: none; min-width: 58px; color: var(--blue); }
+  .empty { padding: 17px; background: var(--surface); border: 1px dashed #a9bbd2; border-radius: var(--radius); color: var(--muted); }
+  footer { margin-top: 37px; padding: 19px 0 33px; border-top: 1px solid var(--line); color: var(--muted); }
+  summary { cursor: pointer; width: fit-content; min-height: 44px; padding-block: 8px; color: var(--blue); font-weight: 700; }
+  footer ul { margin: .4em 0 0; padding-left: 1.4em; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip-link:not(:focus) { position: absolute; clip-path: inset(50%); }
+  .skip-link:focus { position: absolute; top: 8px; left: 8px; z-index: 3; background: #fff; padding: 8px; }
+  #copy-status:not(:empty) {
+    position: fixed;
+    z-index: 2;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: max(16px, env(safe-area-inset-right));
+    max-width: min(420px, calc(100% - 32px));
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: white;
+    pointer-events: none;
+  }
+  .copy-dialog {
+    width: min(500px, calc(100% - 32px));
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .copy-dialog::backdrop { background: rgb(20 41 76 / .56); }
+  .copy-dialog textarea {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    min-height: 100px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+  }
+  @media (min-width: 901px) and (max-width: 1100px), (max-width: 570px) {
+    .skill-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "name action" "description action";
+      row-gap: 2px;
+    }
+  }
+  @media (max-width: 900px) {
+    .wrap { width: min(100% - 40px, 740px); }
+    .panes { display: block; }
+    .mobile-switch { display: flex; margin: 13px 0 0; }
+    .panes[data-mobile="catalog"] #examples,
+    .panes[data-mobile="examples"] #catalog { display: none; }
+  }
+  @media (max-width: 570px) {
+    .wrap { width: calc(100% - 28px); }
+    .masthead .wrap { padding-block: 22px; display: block; }
+    .masthead a { margin-top: 4px; }
+    .masthead p { margin-top: 6px; }
+    .controls { margin-block: 18px; }
+    .suite-buttons button { padding-inline: 9px; font-size: .94rem; }
+    .filter-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .field-search { grid-column: 1 / -1; }
+    .skill-row { padding-block: 9px; }
+  }
+  @media print {
+    .controls, .copy, #copy-status, .masthead a, .skip-link { display: none !important; }
+    .masthead { background: white; color: black; }
+    .masthead p { color: black; }
+    .panes { display: block; }
+    .panes[data-mobile] .pane { display: block !important; }
+    #examples { margin-top: 26px; }
+    .group header, .prompt-card, .skill-row { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#search">跳到搜尋</a>
+<header class="masthead">
+  <div class="wrap">
+    <div>
+      <h1>Codex 技能索引</h1>
+      <p>瀏覽 Anthropic 與 Education Agent 技能，搜尋中文用途及可複製的指令。</p>
+    </div>
+    <a href="#sources" id="sources-link">來源與版本</a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="controls" aria-label="搜尋與篩選">
+    <div class="suite-buttons" id="suite-buttons" role="group" aria-label="技能套件"></div>
+    <div class="filter-row">
+      <div class="field field-search">
+        <label for="search">關鍵字搜尋</label>
+        <input id="search" type="search" placeholder="例如：口說、引用、docx" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="category">分類</label>
+        <select id="category"></select>
+      </div>
+      <button class="reset" id="reset" type="button">清除篩選</button>
+    </div>
+    <p class="result" id="result" role="status" aria-atomic="true"></p>
+    <div class="mobile-switch" role="group" aria-label="顯示內容">
+      <button type="button" data-pane="catalog" aria-pressed="true" aria-controls="catalog">技能清單</button>
+      <button type="button" data-pane="examples" aria-pressed="false" aria-controls="examples">使用範例</button>
+    </div>
+  </section>
+  <noscript><p class="empty">請啟用瀏覽器的 JavaScript 以瀏覽索引、搜尋與複製範例。</p></noscript>
+  <div class="panes" data-mobile="catalog">
+    <section class="pane" id="catalog" aria-labelledby="catalog-title">
+      <h2 class="pane-title" id="catalog-title">技能清單</h2>
+      <div id="catalog-content"></div>
+    </section>
+    <section class="pane" id="examples" aria-labelledby="examples-title">
+      <h2 class="pane-title" id="examples-title">中文使用範例</h2>
+      <p class="examples-intro">複製整句指令，貼到 Codex 對話即可使用。</p>
+      <div id="examples-content"></div>
+    </section>
+  </div>
+  <footer>
+    <details id="sources">
+      <summary>來源與版本</summary>
+      <ul id="source-list"></ul>
+    </details>
+  </footer>
+</main>
+<div id="copy-status" role="status" aria-atomic="true"></div>
+<dialog class="copy-dialog" id="copy-dialog" aria-labelledby="copy-dialog-title">
+  <h2 id="copy-dialog-title">手動複製</h2>
+  <p>瀏覽器限制剪貼簿寫入。請複製下方已選取的文字。</p>
+  <textarea id="copy-text" aria-label="要複製的文字" readonly></textarea>
+  <form method="dialog"><button class="reset">關閉</button></form>
+</dialog>
+<script id="index-data" type="application/json">
+{"suites":[{"id":"anthropic","name":"Anthropic Skills","shortName":"Anthropic","summary":"19 個技能，4 個用途分類。","groups":[{"id":"anthropic-1","title":"文件、簡報與資料","rows":[{"name":"docx","description":"建立、編輯或整理 Word 文件與範本"},{"name":"pdf","description":"擷取文字與表格、OCR、合併、拆分或填寫 PDF"},{"name":"pptx","description":"建立、分析或修改 PowerPoint 簡報、範本與講者備註"},{"name":"xlsx","description":"整理表格資料、修正公式、建立試算表與圖表"}]},{"id":"anthropic-2","title":"視覺設計與網頁","rows":[{"name":"algorithmic-art","description":"用 p5.js 製作有亂數種子與互動參數的生成藝術"},{"name":"brand-guidelines","description":"將 Anthropic 官方色彩與字體套用到指定成果"},{"name":"canvas-design","description":"建立海報等靜態視覺作品並輸出 PNG 或 PDF"},{"name":"frontend-design","description":"設計或改造網站、應用程式與介面的視覺及互動"},{"name":"slack-gif-creator","description":"製作符合 Slack 使用情境與規格的動畫 GIF"},{"name":"theme-factory","description":"為簡報、文件、報告或網頁套用或建立視覺主題"},{"name":"web-artifacts-builder","description":"以 React 等前端工具製作多元件、具狀態的互動網頁"}]},{"id":"anthropic-3","title":"寫作、溝通與判斷","rows":[{"name":"discernment-nudge","description":"對建議、草稿或分析提出具體問題，協助檢視假設與遺漏"},{"name":"doc-coauthoring","description":"循序蒐集背景、修訂與試讀提案、規格或決策文件"},{"name":"internal-comms","description":"依讀者與目的撰寫內部進度更新、FAQ 或事件報告"}]},{"id":"anthropic-4","title":"開發、測試與 Claude 指引","rows":[{"name":"academy-guide","description":"依 Claude 的學習或導入需求配對 Claude Academy 教材"},{"name":"claude-api","description":"查閱 Anthropic API 與 SDK 的模型、參數、串流、工具呼叫與快取"},{"name":"mcp-builder","description":"設計以 Python 或 TypeScript 串接外部服務的 MCP 伺服器"},{"name":"skill-creator","description":"建立或改良技能，並用測試案例評估觸發及輸出"},{"name":"webapp-testing","description":"用 Playwright 操作及驗證本機網頁，查看日誌或擷取畫面"}]}],"examples":[{"group":"anthropic-1","name":"docx","text":"用 $docx 請將我附上的國小六年級英語教案排成可編輯的 Word 文件，保留原教學流程，附一頁可列印的學生學習單。"},{"group":"anthropic-1","name":"pdf","text":"用 $pdf 請從附上的掃描 PDF 擷取各頁表格並標明原頁碼，無法辨識的欄位標為「待確認」。"},{"group":"anthropic-1","name":"pptx","text":"用 $pptx 請依我提供的教學大綱製作 10 頁 PowerPoint，保留各頁備註，未提供的截圖標「待補」。"},{"group":"anthropic-1","name":"xlsx","text":"用 $xlsx 請整理這份匿名成績表，加入可重算的平均公式，分班彙整並繪製分數分布圖。"},{"group":"anthropic-2","name":"canvas-design","text":"用 $canvas-design 請設計 A4 閱讀週海報，使用繁體中文，輸出適合列印的 PDF 與一張 PNG。"},{"group":"anthropic-2","name":"frontend-design","text":"用 $frontend-design 請改善這個課程網站的手機版，放大文字、提高按鈕辨識度，保留現有導覽與功能。"},{"group":"anthropic-3","name":"doc-coauthoring","text":"用 $doc-coauthoring 請用分段共寫方式整理校內教師研習提案，先釐清讀者、研習目標與決策所需資訊。"},{"group":"anthropic-4","name":"webapp-testing","text":"用 $webapp-testing 請用 Playwright 檢查本機課堂練習頁，測試答題、回饋及手機版排版，記錄重現步驟。"},{"group":"anthropic-4","name":"skill-creator","text":"用 $skill-creator 請把我提供的教案檢查流程做成可重用的專案技能，並用三個不同的提問測試觸發效果。"}]},{"id":"education","name":"Education Agent Skills","shortName":"Education Agent","summary":"v3.2.0，165 個技能，20 個用途分類。","groups":[{"id":"ai-learning-science","title":"AI 輔助教學與學習科學","rows":[{"name":"adaptive-hint-sequence-designer","description":"按理解程度設計逐步加深的提示序列"},{"name":"ai-facilitated-collaborative-learning-designer","description":"安排 AI 支援的小組分工、互動與參與"},{"name":"ai-feedback-design-principles","description":"檢查並改善 AI 回饋的品質與時機"},{"name":"cognitive-tutoring-architecture-designer","description":"依學習任務與學生狀態設計智慧家教架構"},{"name":"digital-worked-example-sequence","description":"安排數位環境中的完整解題示例"},{"name":"erroneous-example-designer","description":"設計錯例，讓學生辨識錯誤並修正理由"},{"name":"formative-assessment-loop-designer","description":"串連蒐集證據、回饋、調整教學與再檢核"},{"name":"individual-spacing-algorithm-explainer","description":"說明如何依個別表現調整複習間隔"},{"name":"intelligent-tutoring-dialogue-designer","description":"設計智慧家教的診斷、提問與提示對話"},{"name":"learning-analytics-interpretation-guide","description":"解讀學習分析指標與可採取的教學行動"},{"name":"metacognitive-monitoring-ai-contexts","description":"設計使用 AI 時的理解監控與自我檢查"},{"name":"productive-failure-desirable-difficulty-designer","description":"安排先探索、遇到困難，再整合講解的活動"},{"name":"self-explanation-prompt-designer","description":"設計讓學生說出解題原理與理由的提示"},{"name":"worked-example-to-problem-solving-transition-designer","description":"規劃從解題示例過渡到獨立解題"}],"sourceId":"ai-learning-science"},{"id":"ai-literacy","title":"AI 素養與查核","rows":[{"name":"ai-expertise-interrogation-designer","description":"運用學生已有的學科知識檢查 AI 的失真與遺漏"},{"name":"ai-hallucination-fact-check-protocol","description":"用改編自 SIFT 的流程查核 AI 主張與引用"},{"name":"ai-learning-boundary-mapper","description":"判斷作業各環節可用 AI 的範圍與限制"},{"name":"ai-output-critical-audit-designer","description":"依批判思考標準審查 AI 文字的推理與證據"},{"name":"ai-socratic-dialogue-designer","description":"透過多輪提問檢查 AI 改答的理由"},{"name":"disciplinary-ai-literacy-sequence-designer","description":"依學科慣例設計循序發展的 AI 素養活動"},{"name":"prompt-literacy-sequence-designer","description":"安排練習撰寫、測試及修正提示詞的課程"}],"sourceId":"ai-literacy"},{"id":"curriculum-alignment","title":"課綱對照與覆蓋","rows":[{"name":"coverage-audit","description":"比對課程與法定或認證要求，整理覆蓋表及缺口"},{"name":"curriculum-crosswalk","description":"建立不同課綱或課程框架之間的對照"},{"name":"developmental-band-translator","description":"把發展階段描述轉換成可觀察的學習表現"},{"name":"kud-chart-author","description":"建立知識、理解與能做什麼的 KUD 對照表"}],"sourceId":"curriculum-alignment"},{"id":"curriculum-assessment","title":"課程設計與評量","rows":[{"name":"assessment-validity-checker","description":"檢查評量效度、信度及與學習目標的對齊"},{"name":"backwards-design-unit-planner","description":"從學習成果倒推評量證據與單元活動"},{"name":"competency-unpacker","description":"把廣泛的課綱指標拆成可評量的子技能"},{"name":"criterion-referenced-rubric-generator","description":"用可觀察表現撰寫各層級的評分規準"},{"name":"curriculum-knowledge-architecture-designer","description":"整理學科知識、核心概念及其依賴關係"},{"name":"differentiation-adapter","description":"按學生準備度與需求調整教學或任務"},{"name":"discipline-specific-critical-thinking-task-designer","description":"依學科證據與推理慣例設計批判思考任務"},{"name":"formative-assessment-technique-selector","description":"按教學階段選擇形成性評量做法"},{"name":"gap-analysis-from-student-work","description":"從學生作品找出理解缺口與教學優先順序"},{"name":"kud-knowledge-type-mapper","description":"把內容對應到知識、理解與實作表現等目標"},{"name":"learning-progression-builder","description":"排列學習表現從初步到進階的發展層級"},{"name":"project-brief-designer","description":"撰寫專題任務的情境、成果與評量要求"},{"name":"scope-and-sequence-designer","description":"安排一段課程的內容範圍、先後與節奏"}],"sourceId":"curriculum-assessment"},{"id":"eal-language-development","title":"額外語言學習與學術語言","rows":[{"name":"academic-language-sentence-frame-generator","description":"依語言程度產出學術表達句型"},{"name":"language-demand-analyser","description":"分析任務需要的詞彙、句型及語篇能力"},{"name":"scaffolded-task-modifier","description":"加入語言鷹架並保留任務的認知要求"},{"name":"sheltered-instruction-lesson-modifier","description":"加入內容與語言雙目標及可理解的教學支援"},{"name":"vocabulary-tiering-tool","description":"將詞彙分為日常、跨學科及學科專門用語"}],"sourceId":"eal-language-development"},{"id":"environmental-experiential-learning","title":"環境與體驗學習","rows":[{"name":"biophilic-learning-environment-designer","description":"運用自然元素調整學習空間與感官環境"},{"name":"ecological-inquiry-anchor-designer","description":"以生態現象為起點設計探究"},{"name":"experiential-learning-cycle-designer","description":"串連具體經驗、反思、概念化和應用"},{"name":"interdisciplinary-real-world-connection-mapper","description":"把真實情境連結到多個學科的學習"},{"name":"outdoor-learning-sequence-designer","description":"規劃戶外活動的課前準備、現場學習與後續反思"},{"name":"service-learning-project-designer","description":"連結社區需求、服務行動與課程反思"}],"sourceId":"environmental-experiential-learning"},{"id":"explicit-instruction","title":"明確教學與引導練習","rows":[{"name":"checking-for-understanding-protocol-designer","description":"為各教學階段安排理解檢核與後續調整"},{"name":"explicit-instruction-sequence-builder","description":"規劃示範、引導練習及獨立練習"},{"name":"lesson-opening-designer","description":"設計能喚起先備知識、聚焦目標的課堂開場"},{"name":"practice-problem-sequence-designer","description":"排列不同難度與變化的練習題"},{"name":"think-aloud-script-generator","description":"撰寫教師示範如何思考的口述腳本"}],"sourceId":"explicit-instruction"},{"id":"global-cross-cultural-pedagogies","title":"跨文化與多元教學法","rows":[{"name":"cpa-sequence-designer","description":"依具體操作、圖像表徵、抽象符號安排教學"},{"name":"cross-cultural-task-validity-checker","description":"檢查任務的文化預設與公平性"},{"name":"culturally-responsive-teaching-designer","description":"把學生的文化經驗與知識納入教學"},{"name":"emergent-project-design-scaffold","description":"依學生觀察與興趣發展生成式專題"},{"name":"phenomenon-based-unit-anchor","description":"以共同現象串連不同學科的探究"},{"name":"place-based-inquiry-anchor","description":"以在地社區、場域或議題設計探究起點"},{"name":"reggio-documentation-protocol","description":"以瑞吉歐做法記錄並詮釋學習歷程"},{"name":"ubuntu-collective-knowledge-task-designer","description":"依 Ubuntu 理念設計共同建構知識的任務"},{"name":"variation-theory-task-designer","description":"運用變異理論安排對照，凸顯概念關鍵特徵"}],"sourceId":"global-cross-cultural-pedagogies"},{"id":"historical-thinking","title":"歷史探究與史料判讀","rows":[{"name":"central-historical-question-evaluator","description":"評估歷史提問能否引導史料權衡與論證"},{"name":"close-reading-skill-builder","description":"從史料用詞、語氣與修辭推論觀點"},{"name":"contextualisation-skill-builder","description":"把史料置回當時的社會與時代脈絡"},{"name":"corroboration-skill-builder","description":"比較多份史料的一致、矛盾與缺漏"},{"name":"document-based-lesson-designer","description":"用史料組織探究活動與論證任務"},{"name":"historical-document-set-curator","description":"挑選支持不同觀點與教學目標的史料組合"},{"name":"historical-source-adapter","description":"依程度改編史料並保留判讀所需線索"},{"name":"historical-thinking-assessment-designer","description":"把史料判讀、脈絡化等歷史思考轉為評量"},{"name":"historical-thinking-strategy-modelling-guide","description":"規劃教師如何示範歷史思考策略"},{"name":"sourcing-skill-builder","description":"引導學生判斷史料作者、目的、受眾與可信度"}],"sourceId":"historical-thinking"},{"id":"inclusive-design","title":"共融教學與通用學習設計","rows":[{"name":"udl-barrier-anticipator","description":"預判課程可能出現的參與和理解障礙"},{"name":"udl-lesson-auditor","description":"以通用學習設計原則檢視教案"},{"name":"udl-options-designer","description":"提供多元的參與、表徵及表達選項"}],"sourceId":"inclusive-design"},{"id":"literacy-critical-thinking","title":"閱讀、寫作與批判思考","rows":[{"name":"argument-structure-scaffold-generator","description":"以 Toulmin、PEEL 或 CER 架構支援論證寫作"},{"name":"critical-thinking-task-designer","description":"設計要求分析、判斷與說明理由的任務"},{"name":"disciplinary-writing-scaffold","description":"依學科的文體與證據慣例提供寫作鷹架"},{"name":"media-literacy-deconstruction-protocol","description":"分析媒體訊息的製作者、受眾、框架與目的"},{"name":"reading-comprehension-strategy-selector","description":"依文本與理解障礙選擇閱讀策略"},{"name":"source-credibility-evaluation-protocol","description":"建立檢查來源、證據及偏誤的步驟"},{"name":"text-complexity-analyser","description":"分析詞彙、結構、背景知識與文本難度"}],"sourceId":"literacy-critical-thinking"},{"id":"memory-learning-science","title":"記憶、練習與教學回饋","rows":[{"name":"cognitive-load-analyser","description":"找出任務中的認知負荷來源並提出調整"},{"name":"dual-coding-designer","description":"搭配語文與圖像呈現同一個概念"},{"name":"elaborative-interrogation-generator","description":"提供追問為什麼與如何成立的題目"},{"name":"feedback-quality-analyser","description":"檢查回饋是否具體、適時且可付諸行動"},{"name":"interleaving-unit-planner","description":"交錯安排相關題型，練習辨識何時用何種方法"},{"name":"retrieval-practice-generator","description":"設計低壓力的提取練習與作答回饋"},{"name":"spaced-practice-scheduler","description":"把複習和提取活動分散到不同日期"},{"name":"worked-example-fading-designer","description":"逐步撤除完整示例中的步驟，增加自主解題"}],"sourceId":"memory-learning-science"},{"id":"montessori-alternative-approaches","title":"蒙特梭利與替代教學","rows":[{"name":"mixed-age-learning-task-designer","description":"為混齡學生設計角色、任務與互助方式"},{"name":"prepared-environment-designer","description":"規劃可供學生自主取用材料與工作的預備環境"},{"name":"three-part-lesson-designer","description":"以命名、辨認、回想三階段教導新概念或詞彙"},{"name":"uninterrupted-work-cycle-designer","description":"安排學生可持續專注工作的完整時段"}],"sourceId":"montessori-alternative-approaches"},{"id":"original-frameworks","title":"課程整合與專案設計框架","rows":[{"name":"assessment-design-orchestrator","description":"依目的選擇形成性、規準、表現、同儕自評或診斷評量"},{"name":"coherent-rubric-logic-builder","description":"建立評量規準之間與各表現層級的連貫性"},{"name":"compassionate-systems-awareness-orchestrator","description":"串接系統覺察、觀點理解與行動的課堂探究"},{"name":"developmental-band-system-designer","description":"定義可用於課程或評量的發展階段架構"},{"name":"developmental-progression-synthesis","description":"整合多份能力進程，歸納連續的發展表現"},{"name":"dilemma-navigation-for-education-design","description":"梳理教育設計兩難中的價值張力與取捨"},{"name":"dispositional-knowledge-assessment-designer","description":"設計評量思考傾向或學習態度的觀察方式"},{"name":"inclusive-design-orchestrator","description":"協調不同共融教學方法，擬定調整方案"},{"name":"learning-target-authoring-guide","description":"把課程意圖寫成清楚、可觀察的學習目標"},{"name":"multi-perspective-decision-wheel","description":"從不同立場與條件逐一檢視複雜決策"},{"name":"place-based-curriculum-orchestrator","description":"把在地場域、社群、探究與課綱整合成課程"},{"name":"regenerative-project-design-orchestrator","description":"規劃回應社會或生態系統復原需求的專題"},{"name":"scoping-for-transformative-learning-inquiry","description":"界定轉化學習探究的議題、範圍與起點"},{"name":"seeds-regenerative-inquiry-cycle","description":"運用 SEEDS 再生探究循環組織學習與行動"},{"name":"self-determined-project-design-protocol","description":"設計由學生主導問題、專題歷程與成果的流程"},{"name":"single-point-rubric-designer","description":"列出達標描述，並留出待改善與超越表現的回饋欄"},{"name":"three-horizons-learning-transition-mapper","description":"用三個視野描繪現況、過渡行動與理想未來"}],"sourceId":"original-frameworks"},{"id":"professional-learning","title":"教師專業成長","rows":[{"name":"competency-framework-translator","description":"把 DigComp、ISTE 等能力框架轉成可實施的課堂活動"},{"name":"instructional-coaching-conversation-guide","description":"引導教學教練會談、反思及後續行動"},{"name":"lesson-observation-protocol-designer","description":"訂定觀課焦點、證據紀錄與討論方式"},{"name":"lesson-study-cycle-designer","description":"安排共同備課、觀課、議課及修訂循環"},{"name":"panel-review","description":"用多種教學專業觀點檢視課程或教學設計"},{"name":"pedagogical-content-knowledge-developer","description":"發展特定主題的教法、表徵與迷思診斷"},{"name":"professional-development-session-designer","description":"設計教師研習的目標、活動及實務應用"},{"name":"reflective-practice-prompt-generator","description":"產出教師課前、課中或課後可用的反思提問"},{"name":"teacher-inquiry-cycle-designer","description":"規劃教師提出問題、蒐集證據、行動及反思"},{"name":"technological-pedagogical-content-knowledge-developer","description":"整合科技、教學法與學科內容來規劃教學"}],"sourceId":"professional-learning"},{"id":"questioning-discussion","title":"提問、對話與討論","rows":[{"name":"dialogic-teaching-move-generator","description":"設計接續、追問或連結學生發言的教學語句"},{"name":"discussion-protocol-selector","description":"依目標與班級條件選擇討論方式"},{"name":"hinge-question-designer","description":"設計能診斷關鍵迷思並決定下一步的轉折題"},{"name":"perspective-taking-designer","description":"安排學生辨識、比較並理解不同觀點"},{"name":"socratic-questioning-sequence-generator","description":"設計循序追問假設、理由、證據與推論的問題"}],"sourceId":"questioning-discussion"},{"id":"self-regulated-learning","title":"自我調節學習","rows":[{"name":"error-analysis-protocol","description":"引導學生辨識錯誤類型、原因與修正方式"},{"name":"goal-setting-protocol-designer","description":"安排學生訂定具體目標、行動與進度檢核"},{"name":"metacognitive-prompt-library","description":"提供規劃、監控與回顧學習的提問"},{"name":"self-regulation-scaffold-generator","description":"為學習規劃、執行及反思建立支持工具"},{"name":"study-strategy-selector","description":"依學習任務與限制協助選擇讀書策略"}],"sourceId":"self-regulated-learning"},{"id":"student-learning","title":"學生自主學習與 AI 陪練","rows":[{"name":"ai-claim-checker","description":"在 AI 解說後標出可疑處、要查的主張與可用來源"},{"name":"confidence-calibration-check","description":"比較作答前後的信心與表現，辨識高估或低估"},{"name":"explain-first-interrogator","description":"先請學生解釋自己的想法，再透過追問找出缺漏"},{"name":"fading-manager","description":"依獨立表現逐步撤除提示和鷹架"},{"name":"productive-failure-protocol","description":"安排學生先嘗試、比較解法，再反思與統整"},{"name":"progressive-hint-ladder","description":"卡關時按需要逐層增加提示"},{"name":"retrieve-first-gate","description":"先讓學生從記憶提取所學，再開放材料或協助"},{"name":"srl-session-wrapper","description":"用規劃、執行、監控與反思包住一次學習活動"},{"name":"stuck-and-error-diagnosis-coach","description":"追問卡關的類型和原因，再選擇下一步"},{"name":"teach-back-evaluator","description":"透過學生回頭講解，檢視理解與遺漏"},{"name":"transfer-bridge","description":"引導學生把已學知識應用到新情境"},{"name":"unassisted-evidence-checkpoint","description":"安排無輔助任務，取得獨立表現證據"},{"name":"weekly-agency-review","description":"每週回顧學生做的選擇、使用的支援與下一步"}],"sourceId":"student-learning"},{"id":"systems-thinking","title":"系統思考與行動","rows":[{"name":"agency-circles-for-systems-action","description":"用控制、影響與關切圈界定學生可採取的行動"},{"name":"aspirational-systems-iceberg","description":"從理想事件往下推想所需的模式、結構與心智模式"},{"name":"hexagon-complexity-mapper","description":"用六角形卡片整理議題中的多重關聯"},{"name":"ladder-of-inference-reflection","description":"追溯觀察如何一步步變成假設、結論與行動"},{"name":"leverage-and-response-design","description":"找出系統介入點並設計相應行動"},{"name":"mental-model-mapper","description":"辨識並比較塑造行為的假設與信念"},{"name":"systems-awareness-iceberg","description":"從事件往下辨識重複模式、結構與心智模式"},{"name":"systems-wellbeing-impact-mapper","description":"追蹤系統變動對不同群體福祉的影響"}],"sourceId":"systems-thinking"},{"id":"wellbeing-motivation-agency","title":"福祉、動機與學生自主性","rows":[{"name":"agency-scaffold-generator","description":"逐步增加學生在任務中的選擇、發言與主導權"},{"name":"awe-wonder-experience-designer","description":"設計能喚起驚奇與探究動機的體驗"},{"name":"belonging-classroom-culture-designer","description":"依班級互動狀況規劃提升歸屬與共融的做法"},{"name":"flow-state-condition-designer","description":"調整挑戰、能力、目標與回饋以支持專注投入"},{"name":"implementation-intention-designer","description":"把學習目標轉為特定情境下的「如果……就……」行動"},{"name":"motivation-diagnostic-task-redesign","description":"辨識投入不足的原因並重設學習任務"},{"name":"perma-based-lesson-designer","description":"以 PERMA 的正向情緒、投入、關係、意義與成就設計教學"},{"name":"restorative-practice-protocol-designer","description":"安排理解事件影響、承擔責任與修復關係的流程"},{"name":"ruler-emotional-literacy-sequence","description":"用 RULER 架構教辨識、理解、命名、表達及調節情緒"},{"name":"self-efficacy-builder-sequence","description":"安排循序可達成的挑戰、示範與回饋，以建立自我效能"},{"name":"trauma-informed-practice-designer","description":"以安全、可預期與選擇權調整教學做法"},{"name":"wellbeing-learning-connection-mapper","description":"梳理福祉因素與參與、理解及表現之間的關係"}],"sourceId":"wellbeing-motivation-agency"}],"examples":[{"group":"curriculum-assessment","name":"backwards-design-unit-planner","text":"用 $backwards-design-unit-planner 請依我附上的康軒六年級英語課本頁面規劃兩節課，先寫可觀察的口說目標，再列出評量證據與活動。"},{"group":"curriculum-assessment","name":"criterion-referenced-rubric-generator","text":"用 $criterion-referenced-rubric-generator 請設計六年級英語雙人口說任務的四級評分規準，提供評分者可以直接觀察的互動與表達描述。"},{"group":"curriculum-assessment","name":"differentiation-adapter","text":"用 $differentiation-adapter 請把這份英語角色扮演任務調整成三種支援版本，三組保留相同的核心口說目標。"},{"group":"eal-language-development","name":"academic-language-sentence-frame-generator","text":"用 $academic-language-sentence-frame-generator 請為六年級學生設計三層英語句型，讓他們能提出觀察、比較差異並說明原因。"},{"group":"curriculum-assessment","name":"formative-assessment-technique-selector","text":"用 $formative-assessment-technique-selector 請為 40 分鐘英語課選出開場、中段和結尾的形成性評量，並寫出我看到哪些表現時應安排補教。"},{"group":"explicit-instruction","name":"explicit-instruction-sequence-builder","text":"用 $explicit-instruction-sequence-builder 請把異分母分數加法排成教師示範、引導練習、獨立練習三階段，加入常見錯誤的檢核。"},{"group":"questioning-discussion","name":"hinge-question-designer","text":"用 $hinge-question-designer 請出一題四選一轉折題來檢查學生是否理解等值分數，逐一說明錯誤選項反映的迷思以及教學調整。"},{"group":"memory-learning-science","name":"retrieval-practice-generator","text":"用 $retrieval-practice-generator 請把本週的英語國家名稱與問答句型做成三次 5 分鐘提取練習，提供答案及簡短回饋。"},{"group":"inclusive-design","name":"udl-lesson-auditor","text":"用 $udl-lesson-auditor 請檢視這份英語教案的理解、參與和表達障礙，列出可在原班實施的調整。"},{"group":"ai-literacy","name":"ai-hallucination-fact-check-protocol","text":"用 $ai-hallucination-fact-check-protocol 請為高中生設計一張 AI 引用查核單，要求追查原文、比對作者與出版資訊並記錄查核結論。"},{"group":"student-learning","name":"progressive-hint-ladder","text":"用 $progressive-hint-ladder 請針對這題整數應用題給三層提示，一次只給一層，每層等我作答再繼續。"},{"group":"historical-thinking","name":"document-based-lesson-designer","text":"用 $document-based-lesson-designer 請用我附的三份地方史料設計一節探究課，讓學生比較觀點後引用史料支持自己的解釋。"},{"group":"curriculum-assessment","name":"project-brief-designer","text":"用 $project-brief-designer 請把校園用水調查寫成兩週的學生專題任務單，明列成果、角色、里程碑與評量方式。"},{"group":"professional-learning","name":"lesson-study-cycle-designer","text":"用 $lesson-study-cycle-designer 請為英語領域教師安排一次共備、觀課與議課循環，觀察焦點放在學生開口與互動的證據。"},{"group":"curriculum-alignment","name":"coverage-audit","text":"用 $coverage-audit 請用我附的課綱與課程地圖製作覆蓋對照表，標示已有證據、證據不足及尚待補足的條目。"}]}],"sources":[{"text":"Anthropic Skills 的 19 項以先前核對的官方快照 e4bb5d9 及本機技能清單為準。","links":[{"name":"Anthropic 官方技能庫","url":"https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills"}]},{"text":"Education Agent Skills 的分類與技能名稱以 v3.2.0 的 skills/ 目錄及本機安裝內容為準。","links":[{"name":"v3.2.0 官方版本","url":"https://github.com/GarethManning/education-agent-skills/releases/tag/v3.2.0"}]}]}
+</script>
+<script>
+"use strict";
+
+const data = JSON.parse(document.querySelector("#index-data").textContent);
+const search = document.querySelector("#search");
+const category = document.querySelector("#category");
+const reset = document.querySelector("#reset");
+const suiteButtons = document.querySelector("#suite-buttons");
+const result = document.querySelector("#result");
+const catalogContent = document.querySelector("#catalog-content");
+const examplesContent = document.querySelector("#examples-content");
+const copyStatus = document.querySelector("#copy-status");
+const panes = document.querySelector(".panes");
+const mobileButtons = [...document.querySelectorAll("[data-pane]")];
+const suiteViews = [];
+let activeSuite = "";
+let statusTimer;
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function normalize(text) {
+  return text.normalize("NFKC").toLowerCase().replaceAll("$", "");
+}
+
+function groupSearchText(suite, group) {
+  return [suite.name, suite.shortName, group.title, group.sourceId || ""].join(" ");
+}
+
+function addSuiteButton(id, name) {
+  const button = element("button", "", name);
+  button.type = "button";
+  button.dataset.suite = id;
+  button.setAttribute("aria-pressed", String(id === activeSuite));
+  suiteButtons.append(button);
+}
+
+function copyButton(label, subject, value, confirmation) {
+  const button = element("button", label === "複製指令" ? "copy copy-command" : "copy", label);
+  button.type = "button";
+  button.setAttribute("aria-label", label + "：" + subject);
+  button.addEventListener("click", () => copyText(value, confirmation));
+  return button;
+}
+
+function buildCatalogGroup(group, suite) {
+  const section = element("section", "group");
+  const header = element("header");
+  const labels = element("div");
+  labels.append(element("h4", "", group.title));
+  if (group.sourceId) {
+    const identifier = element("p", "id-label");
+    identifier.append(element("code", "", group.sourceId));
+    labels.append(identifier);
+  }
+  const count = element("span", "group-count");
+  header.append(labels, count);
+  const list = element("ul", "skill-list");
+  const rows = group.rows.map(row => {
+    const item = element("li", "skill-row");
+    const button = copyButton("複製指令", row.name, "$" + row.name, "已複製指令");
+    item.append(element("code", "", row.name), element("p", "", row.description), button);
+    list.append(item);
+    const associatedPrompts = suite.examples.filter(example => example.group === group.id && example.name === row.name);
+    return {
+      node: item,
+      searchText: normalize([
+        groupSearchText(suite, group), row.name, row.description,
+        ...associatedPrompts.map(example => example.text)
+      ].join(" "))
+    };
+  });
+  section.append(header, list);
+  return { id: group.id, node: section, count, rows };
+}
+
+function buildPrompt(example, suite) {
+  const item = element("li", "prompt-card");
+  const top = element("div", "prompt-top");
+  const heading = element("h4");
+  heading.append(element("code", "", example.label || example.name));
+  const button = copyButton("複製", (example.label || example.name) + " 範例", example.text, "已複製範例");
+  const text = element("p", "prompt-text", example.text);
+  top.append(heading, button);
+  item.append(top, text);
+  const group = suite.groups.find(group => group.id === example.group);
+  const row = group.rows.find(row => row.name === example.name);
+  return {
+    group: example.group,
+    node: item,
+    searchText: normalize([groupSearchText(suite, group), example.name, example.label || "", row?.description || "", example.text].join(" "))
+  };
+}
+
+function setup() {
+  addSuiteButton("", "全部套件");
+  for (const suite of data.suites) {
+    addSuiteButton(suite.id, suite.shortName);
+    const catalog = element("section", "suite-section");
+    catalog.append(element("h3", "suite-heading", suite.name), element("p", "suite-summary", suite.summary));
+    const groups = suite.groups.map(group => buildCatalogGroup(group, suite));
+    catalog.append(...groups.map(group => group.node));
+    catalogContent.append(catalog);
+
+    const examples = element("section", "prompt-suite");
+    const list = element("ul", "prompt-list");
+    const prompts = suite.examples.map(example => buildPrompt(example, suite));
+    list.append(...prompts.map(prompt => prompt.node));
+    examples.append(element("h3", "suite-heading", suite.name), list);
+    examplesContent.append(examples);
+    suiteViews.push({ id: suite.id, catalog, examples, groups, prompts });
+  }
+  const sources = document.querySelector("#source-list");
+  for (const source of data.sources) {
+    const item = element("li", "", source.text);
+    for (const link of source.links) {
+      const anchor = element("a", "", link.name);
+      anchor.href = link.url;
+      item.append(" ", anchor);
+    }
+    sources.append(item);
+  }
+}
+
+function updateCategoryOptions() {
+  const previous = category.value;
+  category.replaceChildren(new Option("全部分類", ""));
+  for (const suite of data.suites) {
+    if (activeSuite && suite.id !== activeSuite) continue;
+    const options = element("optgroup");
+    options.label = suite.name;
+    for (const group of suite.groups) options.append(new Option(group.title, group.id));
+    category.append(options);
+  }
+  if (Array.from(category.options).some(option => option.value === previous)) category.value = previous;
+}
+
+const emptyCatalog = element("p", "empty", "找不到符合的技能。請試試其他關鍵字或清除篩選。");
+const emptyExamples = element("p", "empty", "目前的篩選沒有對應範例。可改用其他關鍵字或分類。");
+
+function updateResults() {
+  const tokens = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+  const selectedCategory = category.value;
+  const matches = text => tokens.every(token => text.includes(token));
+  let entryCount = 0;
+  let exampleCount = 0;
+  for (const suite of suiteViews) {
+    const selectedSuite = !activeSuite || suite.id === activeSuite;
+    const inCategory = id => !selectedCategory || id === selectedCategory;
+    let suiteEntries = 0;
+    let suiteExamples = 0;
+    for (const group of suite.groups) {
+      const groupSelected = selectedSuite && inCategory(group.id);
+      let groupCount = 0;
+      for (const row of group.rows) {
+        row.node.hidden = !groupSelected || !matches(row.searchText);
+        if (!row.node.hidden) groupCount += 1;
+      }
+      group.node.hidden = groupCount === 0;
+      group.count.textContent = groupCount + " 項";
+      suiteEntries += groupCount;
+    }
+    for (const prompt of suite.prompts) {
+      prompt.node.hidden = !selectedSuite || !inCategory(prompt.group) || !matches(prompt.searchText);
+      if (!prompt.node.hidden) suiteExamples += 1;
+    }
+    suite.catalog.hidden = suiteEntries === 0;
+    suite.examples.hidden = suiteExamples === 0;
+    entryCount += suiteEntries;
+    exampleCount += suiteExamples;
+  }
+  emptyCatalog.hidden = entryCount > 0;
+  emptyExamples.hidden = exampleCount > 0;
+  result.textContent = entryCount + " 項清單結果，" + exampleCount + " 則範例";
+}
+
+function selectSuite(id) {
+  activeSuite = id;
+  for (const button of suiteButtons.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.suite === id));
+  }
+  updateCategoryOptions();
+  updateResults();
+}
+
+function announceCopy(message) {
+  clearTimeout(statusTimer);
+  copyStatus.textContent = message;
+  statusTimer = setTimeout(() => { copyStatus.textContent = ""; }, 4200);
+}
+
+function copyFallback(value) {
+  const input = element("textarea", "sr-only", value);
+  input.readOnly = true;
+  input.tabIndex = -1;
+  const previousFocus = document.activeElement;
+  document.body.append(input);
+  try {
+    input.focus({ preventScroll: true });
+    input.select();
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    input.remove();
+    previousFocus?.focus({ preventScroll: true });
+  }
+}
+
+async function copyText(value, confirmation) {
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      copied = true;
+    }
+  } catch {
+    // Local files can require a different clipboard method.
+  }
+  if (!copied) copied = copyFallback(value);
+  if (copied) {
+    announceCopy(confirmation);
+    return;
+  }
+  const dialog = document.querySelector("#copy-dialog");
+  const input = document.querySelector("#copy-text");
+  input.value = value;
+  dialog.showModal();
+  input.focus();
+  input.select();
+}
+
+setup();
+catalogContent.append(emptyCatalog);
+examplesContent.append(emptyExamples);
+updateCategoryOptions();
+updateResults();
+
+suiteButtons.addEventListener("click", event => {
+  const button = event.target.closest("[data-suite]");
+  if (button) selectSuite(button.dataset.suite);
+});
+search.addEventListener("input", updateResults);
+category.addEventListener("change", updateResults);
+reset.addEventListener("click", () => {
+  search.value = "";
+  category.value = "";
+  selectSuite("");
+  search.focus();
+});
+for (const button of mobileButtons) {
+  button.addEventListener("click", () => {
+    panes.dataset.mobile = button.dataset.pane;
+    for (const option of mobileButtons) option.setAttribute("aria-pressed", String(button === option));
+  });
+}
+document.querySelector("#sources-link").addEventListener("click", () => {
+  document.querySelector("#sources").open = true;
+});
+</script>
+</body>
+</html>
